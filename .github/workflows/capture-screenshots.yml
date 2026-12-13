@@ -1,0 +1,92 @@
+name: Capture README screenshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sharingan_within_words_uchiha.html"
+      - ".github/workflows/capture-screenshots.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run artwork and capture browser screenshots
+        run: |
+          mkdir -p docs/screenshots
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/sharingan-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/sharingan_within_words_uchiha.html >/dev/null; then break; fi
+            sleep 1
+          done
+
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({
+            viewport: { width: 1280, height: 800 },
+            deviceScaleFactor: 1
+          });
+          const errors = [];
+          page.on("pageerror", error => errors.push(error.message));
+
+          await page.goto("http://127.0.0.1:8765/sharingan_within_words_uchiha.html", { waitUntil: "load" });
+          await page.waitForTimeout(400);
+          await page.keyboard.press("z");
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: "docs/screenshots/sharingan-classic.jpg", type: "jpeg", quality: 91 });
+
+          await page.keyboard.press("m");
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: "docs/screenshots/sharingan-mangekyo.jpg", type: "jpeg", quality: 91 });
+
+          await page.keyboard.press("m");
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: "docs/screenshots/sharingan-sasuke.jpg", type: "jpeg", quality: 91 });
+
+          await page.keyboard.press("m");
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: "docs/screenshots/sharingan-kamui.jpg", type: "jpeg", quality: 91 });
+
+          await page.keyboard.press("c");
+          await page.waitForTimeout(350);
+          await page.screenshot({ path: "docs/screenshots/sharingan-tsukuyomi.jpg", type: "jpeg", quality: 91 });
+
+          await page.keyboard.press("h");
+          await page.waitForTimeout(200);
+          await page.screenshot({ path: "docs/screenshots/sharingan-help.jpg", type: "jpeg", quality: 91 });
+
+          await browser.close();
+          if (errors.length) {
+            console.error("Browser errors:", errors);
+            process.exit(1);
+          }
+          console.log("Captured 6 screenshots at 1280x800; no page errors.");
+          NODE
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/
+          if ! git diff --cached --quiet; then
+            git commit -m "Capture README screenshots"
+            git push
+          fi

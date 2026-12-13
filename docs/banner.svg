@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
+<title id="title">Sharingan Within Words — Uchiha</title>
+<desc id="desc">A crimson Uchiha-inspired eye illustration surrounded by words and the title Sharingan Within Words.</desc>
+<defs>
+  <radialGradient id="bg" cx="76%" cy="52%" r="82%"><stop offset="0" stop-color="#3b0615"/><stop offset=".52" stop-color="#16040a"/><stop offset="1" stop-color="#080204"/></radialGradient>
+  <radialGradient id="iris" cx="42%" cy="35%" r="68%"><stop offset="0" stop-color="#ff8a9c"/><stop offset=".18" stop-color="#f43f5e"/><stop offset=".58" stop-color="#b51235"/><stop offset=".86" stop-color="#520817"/><stop offset="1" stop-color="#100207"/></radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fb315d" stop-opacity=".36"/><stop offset="1" stop-color="#fb315d" stop-opacity="0"/></radialGradient>
+  <linearGradient id="type" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff4f5"/><stop offset=".5" stop-color="#fda4af"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="19"/></filter>
+  <pattern id="words" width="210" height="48" patternUnits="userSpaceOnUse"><text x="0" y="17" font-family="Georgia,serif" font-size="11" fill="#fda4af" opacity=".14">UCHIHA · CHAKRA · GENJUTSU</text><text x="24" y="39" font-family="Georgia,serif" font-size="10" fill="#fb7185" opacity=".12">CRIMSON · TOMOE · ETERNAL</text></pattern>
+</defs>
+<rect width="1280" height="420" fill="url(#bg)"/><rect width="1280" height="420" fill="url(#words)"/>
+<circle cx="970" cy="210" r="230" fill="url(#glow)" filter="url(#blur)"/>
+<g opacity=".28" stroke="#e11d48" fill="none"><circle cx="982" cy="210" r="164"/><circle cx="982" cy="210" r="184" stroke-dasharray="2 12"/><circle cx="982" cy="210" r="207" stroke-dasharray="1 18"/></g>
+<g transform="translate(982 210)">
+  <path d="M-190 0 Q-95 -112 0 -108 Q95 -112 190 0 Q95 112 0 108 Q-95 112 -190 0Z" fill="#100307" stroke="#fb7185" stroke-opacity=".8" stroke-width="3"/>
+  <path d="M-167 0 Q-84 -84 0 -82 Q84 -84 167 0 Q84 84 0 82 Q-84 84 -167 0Z" fill="#f8d9df" opacity=".95"/>
+  <circle r="77" fill="url(#iris)" stroke="#3a0612" stroke-width="8"/>
+  <g fill="none" stroke="#ff9aaa" stroke-opacity=".36" stroke-width="2"><circle r="62"/><circle r="45"/><circle r="30"/><path d="M0-68V-40 M48-48L29-29 M68 0H40 M48 48L29 29 M0 68V40 M-48 48L-29 29 M-68 0H-40 M-48-48L-29-29"/></g>
+  <circle r="29" fill="#050204"/>
+  <g fill="#080204" stroke="#ff7b90" stroke-width="1.8"><path d="M0-51 C-15-49-22-35-14-24 C-10-18 0-14 7-20 C3-29 2-39 0-51Z"/><path d="M0-51 C-15-49-22-35-14-24 C-10-18 0-14 7-20 C3-29 2-39 0-51Z" transform="rotate(120)"/><path d="M0-51 C-15-49-22-35-14-24 C-10-18 0-14 7-20 C3-29 2-39 0-51Z" transform="rotate(240)"/></g>
+  <ellipse cx="-29" cy="-38" rx="14" ry="7" transform="rotate(-35 -29 -38)" fill="#fff" opacity=".92"/><circle cx="-11" cy="-49" r="4" fill="#fff" opacity=".85"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif">
+  <text x="78" y="91" font-size="17" font-weight="700" letter-spacing="7" fill="#fda4af">UCHIHA EYE ARTWORK</text>
+  <text x="72" y="185" font-size="62" font-weight="900" letter-spacing="1.5" fill="url(#type)">SHARINGAN</text>
+  <text x="76" y="252" font-size="57" font-weight="800" letter-spacing="2" fill="#fff1f2">WITHIN WORDS</text>
+  <rect x="80" y="281" width="88" height="3" rx="2" fill="#fb315d"/>
+  <text x="80" y="321" font-size="16" font-weight="600" letter-spacing="3.2" fill="#fecdd3">6 FORMS  ·  4 PALETTES  ·  CANVAS 2D</text>
+  <text x="80" y="355" font-size="13" letter-spacing="2.5" fill="#dca1ac" opacity=".86">A LIVING EYE BUILT FROM WORDS AND PHRASES</text>
+</g>
+<path d="M0 402H1280" stroke="#e11d48" stroke-opacity=".5"/>
+</svg>

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sharingan Within Words — Uchiha</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#080204;font-family:Optima,"Helvetica Neue",Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+#help{position:fixed;left:16px;top:16px;background:#0c0306e8;color:#f3c6cc;border:1px solid #e11d48a0;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.65;white-space:pre;backdrop-filter:blur(6px);z-index:10}
+#help[hidden]{display:none}
+#badge{position:fixed;right:16px;top:16px;background:#0c0306cc;color:#fda4af;border:1px solid #be123c88;border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;transition:opacity .5s;z-index:10}
+#bar{position:fixed;bottom:12px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 10px;transition:opacity .5s;z-index:10}
+button{background:#0e0407d8;color:#ffe4e6;border:1px solid #9f1239;border-radius:8px;padding:8px 12px;font:13px inherit;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+button:hover{background:#24080f;border-color:#f43f5e}
+button:active{transform:scale(.96)}
+button.active{background:#4c0519;border-color:#fb7185;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="badge">3-Tomoe Sharingan</div>
+<div id="help" hidden>SPACE  Blink
+B      Auto blink on/off
+Z      Auto zoom on/off
+S      Chakra spin surge
+M      Cycle Sharingan form
+C      Change palette
+R      New arrangement
+H      Show/hide help
+F      Full screen</div>
+<div id="bar">
+  <button data-k=" ">Blink</button>
+  <button data-k="b" class="active" id="btn-b">Auto blink</button>
+  <button data-k="z" class="active" id="btn-z">Zoom</button>
+  <button data-k="s">Spin surge</button>
+  <button data-k="m">Form</button>
+  <button data-k="c">Colour</button>
+  <button data-k="r">New words</button>
+  <button data-k="h">Help</button>
+  <button data-k="f">Full screen</button>
+</div>
+<script>
+const D = {
+  SIGNATURE_QUOTES: [
+    "copy wheel eye",
+    "the eye that reflects the heart",
+    "see through every illusion",
+    "predict every movement",
+    "crimson awakening within",
+    "the uchiha clan legacy",
+    "reality is an illusion",
+    "break the genjutsu",
+    "shadows of the hidden leaf",
+    "chakra flows through the iris",
+    "nothing escapes this gaze",
+    "red moon rising in silence",
+    "beyond the veil of light",
+    "truth hidden in crimson",
+    "every strike already seen",
+    "eternal mangekyo awakening",
+    "from darkness comes clarity",
+    "look into the scarlet abyss",
+    "bonds forged in fire",
+    "the wheel of destiny turns"
+  ],
+  POETIC_QUOTES: [
+    "flames remember what eyes have seen",
+    "three tomoe turning in stillness",
+    "an eclipse written in scarlet ink",
+    "time slows inside a single glance",
+    "even the fastest shadow leaves a trace",
+    "illusion and truth share one horizon",
+    "awakened by sorrow and resolve",
+    "patterns of chakra become living sight",
+    "the pupil holds an unblinking storm",
+    "crimson rings around an obsidian core",
+    "every technique mirrored in a breath",
+    "silence sharpens the edge of vision",
+    "black flames burn where the gaze rests",
+    "memories carved in scarlet light",
+    "in the blood moon all masks fall",
+    "the unseen becomes unmistakable",
+    "one glance can rewrite the moment",
+    "ancient eyes watching through the dark"
+  ],
+  SHORT_WORDS: [
+    "sharingan", "uchiha", "tomoe", "genjutsu", "chakra", "crimson",
+    "scarlet", "awakening", "tsukuyomi", "amaterasu", "susanoo",
+    "illusion", "perception", "eclipse", "shadow", "flame", "destiny",
+    "clarity", "mirror", "resolve", "focus", "insight", "vortex",
+    "bloodline", "phantom", "vision", "mirage", "eternal", "spiral",
+    "ember", "stance", "counter", "reflex", "truth", "gaze"
+  ],
+  PUPIL_WORDS: [
+    "abyss", "void", "amaterasu", "tsukuyomi", "eclipse", "origin",
+    "silence", "core", "darkness", "eternal", "within", "shadow",
+    "depth", "center", "stillness", "secret", "night", "ember"
+  ],
+  HIGHLIGHT_WORDS: [
+    "flame", "spark", "gleam", "crimson", "awake", "flash", "vivid",
+    "shine", "glint", "burn", "flare", "light"
+  ]
+};
+
+const PALETTES = [
+  {
+    name: "Uchiha Crimson — Classic Sharingan",
+    canvas_bg: [8, 2, 4],
+    bg_field_dark: [[102, 34, 46], [118, 40, 54], [86, 28, 40], [130, 46, 60]],
+    bg_field_orbital: [[168, 52, 70], [188, 60, 80], [148, 44, 62], [204, 72, 92]],
+    sclera_colors: [[248, 244, 246], [238, 228, 230], [220, 206, 212], [204, 188, 196]],
+    iris_outer: [[115, 8, 22], [140, 10, 26], [96, 6, 18], [154, 14, 32]],
+    iris_mid: [[220, 18, 42], [240, 28, 52], [195, 14, 36], [250, 45, 65]],
+    iris_inner: [[255, 76, 92], [255, 110, 120], [245, 52, 72], [255, 136, 142]],
+    iris_alt: [[255, 42, 64], [208, 16, 44], [255, 92, 98], [182, 12, 36]],
+    pupil_words: [[48, 10, 16], [62, 14, 22], [40, 8, 14]],
+    highlight_words: [[255, 255, 255], [255, 224, 228], [255, 196, 204]],
+    eyelid_rim: [[250, 222, 228], [236, 190, 200], [218, 166, 178]],
+    eyelid_sheet: [[176, 64, 82], [152, 52, 68], [196, 78, 96]],
+    accent_tint: [245, 28, 56],
+    sclera_bg: "rgba(18, 6, 9, 0.98)",
+    iris_grad: ["#3d030b", "#92081b", "#140205"],
+    tomoe_fill: "rgba(8, 2, 4, 0.97)",
+    tomoe_stroke: "rgba(255, 72, 92, 0.88)",
+    ring_stroke: "rgba(14, 2, 5, 0.86)"
+  },
+  {
+    name: "Tsukuyomi — Blood Moon Genjutsu",
+    canvas_bg: [14, 2, 4],
+    bg_field_dark: [[124, 20, 30], [144, 24, 36], [104, 16, 26], [158, 28, 42]],
+    bg_field_orbital: [[198, 36, 52], [220, 44, 60], [176, 30, 44]],
+    sclera_colors: [[255, 236, 238], [244, 202, 206], [224, 166, 174], [255, 255, 255]],
+    iris_outer: [[145, 10, 20], [180, 12, 24], [120, 6, 16]],
+    iris_mid: [[248, 25, 42], [255, 52, 64], [214, 15, 32]],
+    iris_inner: [[255, 124, 128], [255, 168, 168], [255, 88, 96]],
+    iris_alt: [[255, 214, 218], [255, 48, 58], [224, 22, 38]],
+    pupil_words: [[62, 8, 12], [78, 10, 16], [50, 6, 10]],
+    highlight_words: [[255, 255, 255], [255, 215, 215]],
+    eyelid_rim: [[255, 238, 240], [248, 184, 192], [255, 208, 214]],
+    eyelid_sheet: [[204, 48, 62], [172, 34, 48], [224, 62, 76]],
+    accent_tint: [255, 34, 52],
+    sclera_bg: "rgba(28, 4, 7, 0.98)",
+    iris_grad: ["#56040b", "#ad0b1e", "#1e0205"],
+    tomoe_fill: "rgba(6, 1, 2, 0.97)",
+    tomoe_stroke: "rgba(255, 118, 128, 0.92)",
+    ring_stroke: "rgba(10, 2, 4, 0.88)"
+  },
+  {
+    name: "Amaterasu — Black Flame & Ember",
+    canvas_bg: [5, 4, 7],
+    bg_field_dark: [[88, 50, 72], [104, 56, 66], [72, 40, 60], [116, 62, 58]],
+    bg_field_orbital: [[154, 72, 82], [174, 82, 72], [134, 62, 76]],
+    sclera_colors: [[238, 234, 242], [218, 210, 224], [196, 186, 204], [250, 246, 252]],
+    iris_outer: [[92, 14, 34], [120, 22, 28], [72, 10, 38]],
+    iris_mid: [[230, 44, 40], [248, 78, 38], [202, 24, 58]],
+    iris_inner: [[255, 136, 68], [255, 100, 76], [255, 172, 100]],
+    iris_alt: [[255, 66, 86], [255, 118, 48], [218, 34, 76]],
+    pupil_words: [[38, 18, 32], [50, 22, 36], [30, 14, 26]],
+    highlight_words: [[255, 250, 240], [255, 210, 175]],
+    eyelid_rim: [[248, 224, 218], [228, 188, 184], [206, 166, 168]],
+    eyelid_sheet: [[156, 78, 92], [134, 64, 82], [176, 92, 94]],
+    accent_tint: [255, 86, 44],
+    sclera_bg: "rgba(12, 8, 14, 0.98)",
+    iris_grad: ["#2e0612", "#82141e", "#0e040a"],
+    tomoe_fill: "rgba(6, 3, 8, 0.97)",
+    tomoe_stroke: "rgba(255, 116, 66, 0.88)",
+    ring_stroke: "rgba(10, 4, 12, 0.86)"
+  },
+  {
+    name: "Edo Tensei — Reanimated Abyss",
+    canvas_bg: [6, 6, 8],
+    bg_field_dark: [[76, 74, 90], [92, 86, 104], [64, 64, 78], [104, 96, 114]],
+    bg_field_orbital: [[132, 120, 144], [148, 132, 160], [116, 106, 130]],
+    sclera_colors: [[82, 82, 92], [98, 96, 108], [68, 68, 78], [114, 110, 122]],
+    iris_outer: [[122, 12, 32], [146, 16, 40], [100, 10, 28]],
+    iris_mid: [[228, 26, 60], [248, 44, 76], [200, 20, 50]],
+    iris_inner: [[255, 90, 116], [255, 128, 148], [242, 66, 96]],
+    iris_alt: [[255, 62, 96], [214, 26, 64], [255, 144, 158]],
+    pupil_words: [[26, 18, 28], [36, 24, 38], [20, 14, 24]],
+    highlight_words: [[255, 240, 244], [255, 198, 210]],
+    eyelid_rim: [[218, 212, 228], [192, 186, 204], [170, 164, 184]],
+    eyelid_sheet: [[118, 96, 122], [102, 84, 108], [136, 110, 136]],
+    accent_tint: [240, 40, 76],
+    sclera_bg: "rgba(16, 16, 20, 0.99)",
+    iris_grad: ["#34040e", "#7e0a22", "#120408"],
+    tomoe_fill: "rgba(6, 3, 6, 0.97)",
+    tomoe_stroke: "rgba(255, 96, 126, 0.88)",
+    ring_stroke: "rgba(12, 5, 10, 0.9)"
+  }
+];
+
+const FORMS = [
+  { id: "3tomoe", label: "3-Tomoe Sharingan" },
+  { id: "itachi", label: "Itachi Mangekyō" },
+  { id: "sasuke", label: "Sasuke Eternal" },
+  { id: "kamui", label: "Kamui Mangekyō" },
+  { id: "2tomoe", label: "2-Tomoe Sharingan" },
+  { id: "1tomoe", label: "1-Tomoe Sharingan" }
+];
+
+const FONT = 'Georgia,"Times New Roman",serif', TAU = Math.PI * 2;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let seed = (Math.random() * 1e9) | 0, pal = 0, formIdx = 0;
+let G, field, sclera, ringsA, ringsB, radA, radB, tomoeLayer, pupil, hl, rim;
+let rs;
+
+const rnd = () => {
+  rs = (rs + 0x6D2B79F5) | 0;
+  let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+  t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const uni = (a, b) => a + rnd() * (b - a);
+const pick = a => a[(rnd() * a.length) | 0];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const uni2 = (a, b) => a + Math.random() * (b - a);
+
+function quote(m) {
+  if (m === "highlight") return pick(D.HIGHLIGHT_WORDS);
+  if (m === "pupil") return pick(D.PUPIL_WORDS);
+  if (m === "short") return pick(D.SHORT_WORDS);
+  const r = rnd();
+  return pick(r < 0.4 ? D.SIGNATURE_QUOTES : r < 0.76 ? D.POETIC_QUOTES : D.SHORT_WORDS);
+}
+
+const rgba = (c, s = 1, a = 255) =>
+  `rgba(${Math.min(255, c[0] * s) | 0},${Math.min(255, c[1] * s) | 0},${Math.min(255, c[2] * s) | 0},${a / 255})`;
+const font = (s, b) => `${b ? "bold " : ""}${Math.max(7, s | 0)}px ${FONT}`;
+const width = (t, s, b) => {
+  ctx.font = font(s, b);
+  return ctx.measureText(t).width;
+};
+
+function word(g, t, x, y, s, ang, col, b) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ang);
+  g.font = font(s, b);
+  g.fillStyle = col;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(t, 0, 0);
+  g.restore();
+}
+
+function layer(w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, w);
+  c.height = Math.max(1, h);
+  return [c, c.getContext("2d")];
+}
+
+function lids(u, open) {
+  u = clamp(u, -1, 1);
+  const e = Math.pow(Math.max(0, 1 - u * u), 0.76), H = G.hh;
+  const c = 0.09 * H * Math.exp(-(((u + 0.89) / 0.2) ** 2)) - 0.06 * H * Math.exp(-(((u - 0.86) / 0.25) ** 2));
+  const up = -H * 1.04 * e * (1 - 0.11 * u - 0.06 * u * u) + c;
+  const lo = H * 0.88 * e * (1 + 0.13 * u - 0.05 * u * u) + c;
+  const cl = H * 0.16 * e + c;
+  return [cl + (up - cl) * open, cl + (lo - cl) * open];
+}
+
+function lidPath(g, open, dy) {
+  g.beginPath();
+  for (let i = 0; i <= 96; i++) {
+    const u = -1 + i / 48;
+    g.lineTo(G.cx + u * G.hw, G.cy + lids(u, open)[0] + dy);
+  }
+  for (let i = 96; i >= 0; i--) {
+    const u = -1 + i / 48;
+    g.lineTo(G.cx + u * G.hw, G.cy + lids(u, open)[1] + dy);
+  }
+  g.closePath();
+}
+
+function buildField(P) {
+  const [c, g] = layer(G.w, G.h);
+  g.fillStyle = rgba(P.canvas_bg);
+  g.fillRect(0, 0, G.w, G.h);
+  const S = G.s, step = Math.max(16, 18 * S), ext = G.h * 0.54;
+  for (let r = 0, off = -ext; off <= ext + step; r++, off += step) {
+    const fs = r % 4 === 0 ? Math.max(10, (12.8 * S) | 0) : r % 2 === 0 ? Math.max(9, (11.4 * S) | 0) : Math.max(8, (10.2 * S) | 0);
+    const near = x => (x < G.mid ? G.eyes[0] : G.eyes[1]);
+    const line = x => {
+      let k = 0;
+      for (const e of G.eyes) k += Math.exp(-0.5 * ((x - e) / G.hw / 0.76) ** 2);
+      return G.cy + off + off * 0.42 * k * Math.exp(-Math.abs(off) / Math.max(1, G.hh) / 1.85);
+    };
+    let x = 6 + uni(0, 18);
+    while (x < G.w - 8) {
+      const t = quote("mixed");
+      let b = r % 5 === 0;
+      const w = width(t, fs, b), wx = x + w / 2, wy = line(wx);
+      if (wy >= -20 && wy <= G.h + 20) {
+        const ang = Math.atan((line(wx + 12) - line(wx - 12)) / 24);
+        const u = (wx - near(wx)) / G.hw, v = (wy - G.cy) / G.hh;
+        const d = Math.hypot(u * 0.88, v * 0.78), dy = wy - G.cy;
+        const [yu, yl] = lids(u, 1), yc = lids(u, 0)[0];
+        let col, sh = 1, a;
+        if (Math.abs(u) <= 1.03 && dy >= yu - 46 * S && dy <= yl + 42 * S) {
+          if (Math.abs(dy - yc) < 15 * S) { col = pick(P.eyelid_rim); a = 252; b = true; }
+          else if (Math.abs(dy - yu) < 24 * S || Math.abs(dy - yl) < 22 * S) { col = pick(P.eyelid_rim); sh = 0.94; a = uni(228, 252); b = true; }
+          else { col = pick(P.eyelid_sheet); sh = Math.max(0.72, 1 - 0.22 * Math.abs(u)); a = uni(215, 245); }
+        } else if (dy < -G.hh * 1.25 && dy > -G.hh * 2.1 && Math.abs(u) < 1.15 && rnd() < 0.6) {
+          col = pick(P.eyelid_rim); a = 245; b = true;
+        } else if (d < 1.58) {
+          col = pick(P.bg_field_orbital); sh = 1 - 0.22 * Math.max(0, (d - 1) / 0.58); a = uni(215, 248);
+        } else {
+          col = pick(P.bg_field_dark); sh = 0.88 + 0.12 * Math.sin(u * 2 + v * 1.6); a = uni(205, 240);
+        }
+        word(g, t, wx, wy, fs, ang, rgba(col, sh, a), b);
+      }
+      x += w + Math.max(10, 12 * S);
+    }
+  }
+  return c;
+}
+
+function buildSclera(P) {
+  const [c, g] = layer(G.w, G.h), S = G.s;
+  for (const e of G.eyes) {
+    G.cx = e;
+    lidPath(g, 1, 0);
+    g.fillStyle = P.sclera_bg;
+    g.fill();
+    for (let r = 0; r < 12; r++) {
+      const v = (r + 0.5) / 12;
+      const fs = Math.max(7, ((7.2 + 2.0 * Math.sin(v * Math.PI)) * S) | 0);
+      const b = r % 4 === 0;
+      let u = -0.95 + uni(0, 0.04);
+      while (u < 0.95) {
+        const t = quote("short");
+        const du = (width(t, fs, b) + 26 * S) / G.hw, m = u + du / 2;
+        if (m > 0.95) break;
+        const at = q => { const [a, z] = lids(q, 1); return a + v * (z - a); };
+        const [a, z] = lids(m, 1);
+        const yOff = at(m);
+        if (z - a < fs * 0.9 || Math.hypot(m * G.hw, yOff) < G.ir * 1.12) { u += du * 0.85; continue; }
+        const br = clamp(1.1 - 0.62 * Math.abs(m) ** 1.55 - 0.22 * (Math.abs(v - 0.52) * 1.7) ** 1.5, 0.35, 1) * Math.min(1, 0.56 + 0.7 * v);
+        word(g, t, G.cx + m * G.hw, G.cy + yOff, fs, Math.atan((at(m + 0.025) - at(m - 0.025)) / (0.05 * G.hw)), rgba(pick(P.sclera_colors), br, Math.min(175, 115 + 55 * br)), b);
+        u += du;
+      }
+    }
+  }
+  return c;
+}
+
+const upright = a => {
+  const d = ((a % TAU) + TAU) % TAU;
+  return d > Math.PI / 2 && d < Math.PI * 1.5 ? a + Math.PI : a;
+};
+
+function ring(list, c, rad, fs, b, gap, mode, minD, paint) {
+  let th = uni(0, TAU);
+  const end = th + TAU - 0.04;
+  while (th < end) {
+    let t = quote(mode);
+    if (t.length > 22) t = quote("short");
+    const d = Math.max(minD, (width(t, fs, b) + gap) / Math.max(12, rad));
+    const m = th + d / 2;
+    if (m > end) break;
+    const col = paint();
+    list.forEach((g, i) => word(g, t, c + rad * Math.cos(m), c + rad * Math.sin(m), fs, upright(m + Math.PI / 2), col[i], b));
+    th += d;
+  }
+}
+
+// Authentic Uchiha Tomoe: circular head centered at (cx, cy) with a smooth comma tail sweeping tangentially
+function drawTomoeShape(g, cx, cy, r, ang, P, S) {
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(ang);
+
+  g.beginPath();
+  // Head circle sweeps from -0.35*PI around to +0.85*PI, then tail curves tangentially to +X
+  g.arc(0, 0, r, Math.PI * 0.2, Math.PI * 1.65, false);
+  // Outer edge of comma tail sweeping forward (+X) and slightly curving
+  g.bezierCurveTo(r * 0.9, -r * 1.15, r * 1.95, -r * 0.55, r * 2.25, r * 0.32);
+  // Inner concave edge returning to the head
+  g.bezierCurveTo(r * 1.55, -r * 0.05, r * 1.05, r * 0.25, r * Math.cos(Math.PI * 0.2), r * Math.sin(Math.PI * 0.2));
+  g.closePath();
+
+  g.fillStyle = P.tomoe_fill;
+  g.fill();
+  g.lineWidth = Math.max(1.2, 1.8 * S);
+  g.strokeStyle = P.tomoe_stroke;
+  g.stroke();
+  g.restore();
+}
+
+function buildTomoeLayer(P) {
+  const S = G.s, R = G.ir, dim = Math.ceil(R * 2.38), c = dim / 2;
+  const [tc, tg] = layer(dim, dim);
+  const form = FORMS[formIdx].id;
+  const tomoeRingR = R * 0.63;
+
+  // Outer limbal dark ring
+  tg.beginPath();
+  tg.arc(c, c, R * 0.96, 0, TAU);
+  tg.lineWidth = Math.max(2.5, 4.2 * S);
+  tg.strokeStyle = P.ring_stroke;
+  tg.stroke();
+
+  if (form === "3tomoe" || form === "2tomoe" || form === "1tomoe") {
+    const count = form === "3tomoe" ? 3 : form === "2tomoe" ? 2 : 1;
+    tg.beginPath();
+    tg.arc(c, c, tomoeRingR, 0, TAU);
+    tg.lineWidth = Math.max(1.5, 2.5 * S);
+    tg.strokeStyle = P.ring_stroke;
+    tg.stroke();
+
+
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU - Math.PI / 2;
+      const tx = c + tomoeRingR * Math.cos(a);
+      const ty = c + tomoeRingR * Math.sin(a);
+      // Tangent direction is a + PI/2 so tail sweeps cleanly along the circle
+      drawTomoeShape(tg, tx, ty, R * 0.115, a + Math.PI / 2, P, S);
+    }
+  } else if (form === "itachi") {
+    tg.beginPath();
+    tg.arc(c, c, R * 0.78, 0, TAU);
+    tg.lineWidth = Math.max(1.6, 2.6 * S);
+    tg.strokeStyle = P.ring_stroke;
+    tg.stroke();
+
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.translate(c, c);
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.moveTo(0, -G.pr * 0.92);
+      tg.bezierCurveTo(R * 0.48, -R * 0.42, R * 0.84, -R * 0.14, R * 0.91, R * 0.28);
+      tg.bezierCurveTo(R * 0.54, R * 0.24, R * 0.25, R * 0.1, G.pr * 0.78, G.pr * 0.56);
+      tg.closePath();
+      tg.fillStyle = P.tomoe_fill;
+      tg.fill();
+      tg.lineWidth = Math.max(1.3, 2 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+  } else if (form === "sasuke") {
+    // Eternal Mangekyo: Itachi 3-blade pinwheel + Sasuke 6-pointed star & intersecting ellipses
+    tg.save();
+    tg.translate(c, c);
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.moveTo(0, -G.pr * 0.9);
+      tg.bezierCurveTo(R * 0.44, -R * 0.36, R * 0.8, -R * 0.1, R * 0.86, R * 0.25);
+      tg.bezierCurveTo(R * 0.52, R * 0.2, R * 0.22, R * 0.08, G.pr * 0.74, G.pr * 0.5);
+      tg.closePath();
+      tg.fillStyle = "rgba(8, 2, 4, 0.84)";
+      tg.fill();
+      tg.restore();
+    }
+
+    // 6-pointed straight star
+    tg.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU - Math.PI / 2;
+      const b = ((i + 0.5) / 6) * TAU - Math.PI / 2;
+      const rOut = R * 0.88, rIn = R * 0.42;
+      if (i === 0) tg.moveTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      else tg.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      tg.lineTo(Math.cos(b) * rIn, Math.sin(b) * rIn);
+    }
+    tg.closePath();
+    tg.lineWidth = Math.max(1.8, 2.8 * S);
+    tg.strokeStyle = P.tomoe_stroke;
+    tg.stroke();
+
+    // Three intersecting crimson-rimmed ellipses
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * Math.PI);
+      tg.beginPath();
+      tg.ellipse(0, 0, R * 0.84, R * 0.27, 0, 0, TAU);
+      tg.lineWidth = Math.max(1.8, 3 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "kamui") {
+    // Obito/Kakashi Kamui Mangekyo: 3 hooked spiral blades
+    tg.save();
+    tg.translate(c, c);
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.moveTo(0, -G.pr * 0.9);
+      tg.lineTo(R * 0.26, -R * 0.84);
+      tg.quadraticCurveTo(R * 0.88, -R * 0.62, R * 0.9, -R * 0.08);
+      tg.quadraticCurveTo(R * 0.58, -R * 0.22, R * 0.42, -R * 0.02);
+      tg.quadraticCurveTo(R * 0.24, -R * 0.22, G.pr * 0.85, G.pr * 0.32);
+      tg.closePath();
+      tg.fillStyle = P.tomoe_fill;
+      tg.fill();
+      tg.lineWidth = Math.max(1.3, 2.2 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  }
+
+  tg.globalCompositeOperation = "destination-out";
+  tg.beginPath();
+  tg.arc(c, c, G.pr * 0.96, 0, TAU);
+  tg.fill();
+  tg.globalCompositeOperation = "source-over";
+
+  tomoeLayer = tc;
+}
+
+function buildIris(P) {
+  const S = G.s, R = G.ir, dim = Math.ceil(R * 2.38), c = dim / 2;
+  const L = [0, 1, 2, 3].map(() => layer(dim, dim));
+  [ringsA, ringsB, radA, radB] = L.map(l => l[0]);
+  const [a, b, ra, rb] = L.map(l => l[1]);
+
+  // Realistic multi-layered crimson iris base with dark limbal ring & glowing collarette
+  for (const [idx, g] of [a, b].entries()) {
+    const q = g.createRadialGradient(c, c, G.pr * 0.95, c, c, R * 0.98);
+    q.addColorStop(0, idx === 0 ? "#1a0104" : "#220206");
+    q.addColorStop(0.14, rgba(pick(P.iris_inner), 0.95, 255));
+    q.addColorStop(0.45, rgba(pick(P.iris_mid), 1, 255));
+    q.addColorStop(0.78, rgba(pick(P.iris_outer), 1, 255));
+    q.addColorStop(0.92, "#1c0105");
+    q.addColorStop(1, "rgba(8, 1, 3, 0.98)");
+    g.fillStyle = q;
+    g.beginPath();
+    g.arc(c, c, R * 0.98, 0, TAU);
+    g.fill();
+
+    // Fine realistic radial iris muscle fibers & crypts
+    for (let i = 0; i < 420; i++) {
+      const th = (i / 420) * TAU + uni(-0.012, 0.012);
+      const r0 = G.pr * uni(0.98, 1.15);
+      const r1 = R * uni(0.55, 0.94);
+      const isBright = rnd() < 0.56;
+      const col = isBright ? pick(P.iris_inner) : [18, 2, 5];
+      g.strokeStyle = rgba(col, isBright ? uni(0.75, 1.1) : 1, isBright ? uni(38, 110) : uni(55, 130));
+      g.lineWidth = uni(0.45, 1.7) * S;
+      g.beginPath();
+      g.moveTo(c + r0 * Math.cos(th), c + r0 * Math.sin(th));
+      const midR = (r0 + r1) * 0.5;
+      const bend = uni(-0.03, 0.03);
+      g.quadraticCurveTo(
+        c + midR * Math.cos(th + bend),
+        c + midR * Math.sin(th + bend),
+        c + r1 * Math.cos(th),
+        c + r1 * Math.sin(th)
+      );
+      g.stroke();
+    }
+
+    // Subtle organic collarette ring near inner iris
+    g.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const th = (i / 180) * TAU;
+      const rr = R * (0.42 + 0.028 * Math.sin(th * 9 + idx) + 0.016 * Math.cos(th * 17));
+      if (i === 0) g.moveTo(c + rr * Math.cos(th), c + rr * Math.sin(th));
+      else g.lineTo(c + rr * Math.cos(th), c + rr * Math.sin(th));
+    }
+    g.closePath();
+    g.lineWidth = Math.max(1.2, 2.2 * S);
+    g.strokeStyle = rgba(pick(P.iris_inner), 1.15, 115);
+    g.stroke();
+  }
+
+  // Secondary shimmering crimson filaments on radA / radB
+  for (const g of [ra, rb]) {
+    for (let i = 0; i < 160; i++) {
+      const th = uni(0, TAU);
+      const r0 = R * uni(0.38, 0.58);
+      const r1 = R * uni(0.72, 0.93);
+      g.strokeStyle = rgba(pick(P.iris_alt), 1.1, uni(45, 125));
+      g.lineWidth = uni(0.6, 1.5) * S;
+      g.beginPath();
+      g.moveTo(c + r0 * Math.cos(th), c + r0 * Math.sin(th));
+      g.lineTo(c + r1 * Math.cos(th), c + r1 * Math.sin(th));
+      g.stroke();
+    }
+  }
+
+  for (const g of [a, b, ra, rb]) {
+    g.globalCompositeOperation = "destination-out";
+    g.beginPath();
+    g.arc(c, c, G.pr * 0.98, 0, TAU);
+    g.fill();
+  }
+
+  buildTomoeLayer(P);
+
+  // Realistic deep-black velvety pupil with feathered edge
+  const pd = Math.ceil(G.pr * 2.45), pc = pd / 2;
+  let pg;
+  [pupil, pg] = layer(pd, pd);
+  const pGrad = pg.createRadialGradient(pc, pc, G.pr * 0.72, pc, pc, G.pr * 1.04);
+  pGrad.addColorStop(0, "rgba(2, 1, 2, 1)");
+  pGrad.addColorStop(0.84, "rgba(4, 1, 3, 0.99)");
+  pGrad.addColorStop(1, "rgba(18, 2, 5, 0)");
+  pg.fillStyle = pGrad;
+  pg.beginPath();
+  pg.arc(pc, pc, G.pr * 1.04, 0, TAU);
+  pg.fill();
+
+  // Realistic glossy corneal catchlight & subtle bounce reflection (no words)
+  let h;
+  [hl, h] = layer(dim, dim);
+  h.save();
+  h.translate(c - R * 0.34, c - R * 0.34);
+  h.rotate(-0.45);
+  const cg = h.createRadialGradient(0, 0, 0, 0, 0, R * 0.24);
+  cg.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+  cg.addColorStop(0.55, "rgba(255, 240, 242, 0.48)");
+  cg.addColorStop(1, "rgba(255, 230, 235, 0)");
+  h.fillStyle = cg;
+  h.beginPath();
+  h.ellipse(0, 0, R * 0.22, R * 0.13, 0, 0, TAU);
+  h.fill();
+  h.restore();
+
+  // Secondary pinpoint glint
+  h.beginPath();
+  h.arc(c - R * 0.16, c - R * 0.48, R * 0.045, 0, TAU);
+  h.fillStyle = "rgba(255, 255, 255, 0.78)";
+  h.fill();
+
+  // Soft lower-right bounce sheen
+  h.save();
+  h.translate(c + R * 0.32, c + R * 0.32);
+  h.rotate(-0.45);
+  const bg = h.createRadialGradient(0, 0, 0, 0, 0, R * 0.28);
+  bg.addColorStop(0, "rgba(255, 210, 215, 0.26)");
+  bg.addColorStop(1, "rgba(255, 180, 190, 0)");
+  h.fillStyle = bg;
+  h.beginPath();
+  h.ellipse(0, 0, R * 0.26, R * 0.11, 0, 0, TAU);
+  h.fill();
+  h.restore();
+}
+
+function buildRim(P) {
+  rim = [];
+  const S = G.s;
+  for (const [up, off, fs] of [[0, -10 * S, Math.max(9, (10.4 * S) | 0)], [1, 10 * S, Math.max(9, (10.0 * S) | 0)]]) {
+    let u = -0.96 + uni(0, 0.03);
+    const slope = (q, o) => (lids(q + 0.006, o)[up] - lids(q - 0.006, o)[up]) / (0.012 * G.hw);
+    while (u < 0.96) {
+      let t = quote("short");
+      const du = ((width(t, fs, true) + 28 * S) * Math.max(0.7, 1 / Math.hypot(1, slope(u, 1)))) / G.hw;
+      const m = u + du / 2;
+      if (m > 0.96) break;
+      rim.push({
+        t, u: m, up, off, fs,
+        ang: [0, 0.45, 1].map(o => Math.atan(slope(m, o))),
+        col: rgba(pick(P.eyelid_rim), 1, 190 * Math.max(0.4, 1 - 0.5 * Math.abs(m) ** 2.4))
+      });
+      u += du;
+    }
+  }
+}
+
+function build() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = Math.max(1, Math.round(innerWidth * dpr));
+  cv.height = Math.max(1, Math.round(innerHeight * dpr));
+  const sw = cv.width, sh = cv.height, w = Math.round(sw * 1.55), h = Math.round(sh * 1.55);
+  const vw0 = w * 0.82, hw = Math.min(vw0 * 0.175, h * 0.82 * 0.5), hh = hw * 0.47, off = Math.max(vw0 * 0.25, hw * 1.25);
+  G = {
+    sw, sh, w, h, mid: w / 2, eyes: [w / 2 - off, w / 2 + off], off,
+    cx: w / 2, cy: h / 2, hw, hh, ir: hh * 1.08, pr: hh * 1.08 * 0.34,
+    s: Math.max(0.55, Math.min(sw / dpr / 1512, sh / dpr / 982) * 1.05) * dpr,
+    dpr
+  };
+  rs = seed;
+  const P = PALETTES[pal];
+  field = buildField(P);
+  sclera = buildSclera(P);
+  buildIris(P);
+  buildRim(P);
+  document.getElementById("badge").textContent = FORMS[formIdx].label;
+}
+
+const B = { auto: true, on: false, start: 0, c: 0.125, h: 0.045, o: 0.225, dbl: false, next: performance.now() / 1000 + 3 };
+function blink(now, dbl) {
+  Object.assign(B, { on: true, start: now, c: uni2(0.115, 0.14), h: uni2(0.038, 0.058), o: uni2(0.2, 0.26), dbl: dbl && Math.random() < 0.24, next: now + uni2(3, 6) });
+}
+function openness(now) {
+  if (B.auto && !B.on && now >= B.next) blink(now, true);
+  if (!B.on) return 1;
+  const e = now - B.start;
+  if (e < 0) return 1;
+  if (e < B.c) { const u = e / B.c; return 1 - u * u * (3 - 2 * u); }
+  if (e < B.c + B.h) return 0;
+  if (e < B.c + B.h + B.o) return 1 - (1 - (e - B.c - B.h) / B.o) ** 2.6;
+  if (B.dbl) blink(now + 0.045, false);
+  else B.on = false;
+  return 1;
+}
+
+const C = { auto: true, zoom: 1, phase: 0, px: 0, py: 0, gx: 0, gy: 0, mx: 0, my: 0, t: -99, rot: 0, surge: 0, ripples: [] };
+
+function triggerSurge() {
+  C.surge = 1;
+  C.ripples.push({ age: 0, maxAge: 1.15 });
+  if (C.ripples.length > 6) C.ripples.shift();
+}
+
+function frame(ms) {
+  const now = ms / 1000, dt = clamp(now - (frame.p || now), 0.001, 0.05);
+  frame.p = now;
+
+  C.surge = Math.max(0, C.surge - dt * 0.65);
+  const spinSpeed = 0.45 + C.surge * 9.5 + 0.16 * Math.sin(now * 0.7);
+  C.rot = (C.rot + dt * spinSpeed) % TAU;
+
+  for (let idx = C.ripples.length - 1; idx >= 0; idx--) {
+    C.ripples[idx].age += dt;
+    if (C.ripples[idx].age >= C.ripples[idx].maxAge) C.ripples.splice(idx, 1);
+  }
+
+  const live = now - C.t < 4.5, mgx = G.sw * 0.022, mgy = G.sh * 0.018;
+  const tx = live ? C.mx * mgx : Math.sin(now * 0.45) * Math.cos(now * 0.21) * mgx * 0.45;
+  const ty = live ? C.my * mgy : Math.sin(now * 0.32 + 1.1) * mgy * 0.4;
+  C.gx += (tx - C.gx) * Math.min(1, dt * 5.5);
+  C.gy += (ty - C.gy) * Math.min(1, dt * 5.5);
+
+  if (C.auto) {
+    C.phase += dt * (0.34 + 0.08 * Math.sin(now * 0.17));
+    const r = 0.5 - 0.5 * Math.cos(C.phase);
+    C.zoom = 1 + r * r * (3 - 2 * r) * 1.2;
+  } else {
+    C.zoom += (1 - C.zoom) * Math.min(1, dt * 4);
+  }
+
+  const zf = (C.zoom - 1) / 1.2, k = Math.min(1, dt * 3.5);
+  C.px += (Math.sin(now * 0.23) * G.off * zf + C.gx * 1.4 - C.px) * k;
+  C.py += (Math.cos(now * 0.19) * G.hh * 0.25 * zf + C.gy * 1.4 - C.py) * k;
+
+  const vw = (G.w * 0.82) / C.zoom, vh = (G.h * 0.82) / C.zoom;
+  const l = clamp(G.mid + C.px - vw / 2, 0, G.w - vw);
+  const t = clamp(G.cy + C.py - vh / 2, 0, G.h - vh);
+  const open = openness(now);
+
+  ctx.setTransform(G.sw / vw, 0, 0, G.sh / vh, -l * (G.sw / vw), -t * (G.sh / vh));
+  ctx.drawImage(field, 0, 0);
+
+  const A = PALETTES[pal].accent_tint;
+
+  for (const e of G.eyes) {
+    G.cx = e;
+    const ix = G.cx + C.gx, iy = G.cy + C.gy - G.hh * 0.04;
+    if (open > 0.012) {
+      ctx.save();
+      lidPath(ctx, open, C.gy * 0.2 * open);
+      ctx.clip();
+      ctx.drawImage(sclera, C.gx * 0.25, C.gy * 0.22);
+
+      const put = (img, x, y, sc = 1, a = 1, rot = 0) => {
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(x, y);
+        if (rot) ctx.rotate(rot);
+        ctx.drawImage(img, (-img.width * sc) / 2, (-img.height * sc) / 2, img.width * sc, img.height * sc);
+        ctx.restore();
+      };
+
+      const mix = 0.5 + 0.5 * Math.sin(now * 0.6);
+      put(ringsA, ix, iy, 1, 1, C.rot * 0.18);
+      put(ringsB, ix, iy, 1, mix, -C.rot * 0.12);
+
+      const rsc = 1 + 0.025 * Math.sin(now * 1.3) + C.surge * 0.045;
+      put(radA, ix, iy, rsc, 0.9, C.rot * 0.25);
+      put(radB, ix, iy, rsc, mix * 0.9, C.rot * 0.25);
+
+      put(tomoeLayer, ix, iy, 1 + C.surge * 0.03, 0.98, C.rot);
+
+      // Crimson Sharingan chakra aura
+      const gl = ctx.createRadialGradient(ix, iy, G.pr, ix, iy, G.ir * 1.24);
+      const glowAlpha = Math.min(200, 48 + 16 * Math.sin(now * 1.5) + C.surge * 110);
+      gl.addColorStop(0, rgba(A, 1, 0));
+      gl.addColorStop(0.5, rgba(A, 1, glowAlpha));
+      gl.addColorStop(1, rgba(A, 1, 0));
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = gl;
+      ctx.fillRect(ix - G.ir * 1.25, iy - G.ir * 1.25, G.ir * 2.5, G.ir * 2.5);
+
+      // Expanding chakra ripple waves on surge
+      for (const rp of C.ripples) {
+        const p = rp.age / rp.maxAge;
+        const rr = G.pr + p * (G.ir * 1.65);
+        const ra = Math.max(0, (1 - p) * 200);
+        ctx.beginPath();
+        ctx.arc(ix, iy, rr, 0, TAU);
+        ctx.lineWidth = Math.max(1.5, (1 - p) * 6 * G.s);
+        ctx.strokeStyle = rgba(A, 1.2, ra);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
+
+      put(pupil, ix, iy, 1 + 0.055 * Math.sin(now * 0.92) + 0.035 * (1 - open) - C.surge * 0.07);
+      put(hl, G.cx + C.gx * 1.16, G.cy + C.gy * 1.16 - G.hh * 0.04);
+
+      // Soft upper-eyelid socket shadow for 3D depth
+      const shGrad = ctx.createLinearGradient(0, G.cy - G.hh, 0, G.cy - G.hh * 0.15);
+      shGrad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
+      shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shGrad;
+      ctx.fillRect(G.cx - G.hw, G.cy - G.hh * 1.1, G.hw * 2, G.hh);
+
+      ctx.restore();
+    }
+  }
+
+  const i = open < 0.22 ? 0 : open < 0.68 ? 1 : 2;
+  for (const e of G.eyes) {
+    G.cx = e;
+    for (const w of rim) {
+      word(ctx, w.t, G.cx + w.u * G.hw, G.cy + lids(w.u, open)[w.up] + C.gy * 0.2 * open + w.off, w.fs, w.ang[i], w.col, true);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function key(k) {
+  const now = performance.now() / 1000;
+  if (k === " ") blink(now, false);
+  else if (k === "b") {
+    B.auto = !B.auto;
+    document.getElementById("btn-b").classList.toggle("active", B.auto);
+  } else if (k === "z") {
+    C.auto = !C.auto;
+    document.getElementById("btn-z").classList.toggle("active", C.auto);
+  } else if (k === "s") {
+    triggerSurge();
+  } else if (k === "m") {
+    formIdx = (formIdx + 1) % FORMS.length;
+    buildTomoeLayer(PALETTES[pal]);
+    document.getElementById("badge").textContent = FORMS[formIdx].label;
+    triggerSurge();
+  } else if (k === "c") {
+    pal = (pal + 1) % PALETTES.length;
+    build();
+  } else if (k === "r") {
+    seed = (Math.random() * 1e9) | 0;
+    build();
+  } else if (k === "h") {
+    const h = document.getElementById("help");
+    h.hidden = !h.hidden;
+  } else if (k === "f") {
+    try {
+      const d = document;
+      if (d.fullscreenElement) d.exitFullscreen?.();
+      else d.documentElement.requestFullscreen?.();
+    } catch (_) {}
+  }
+}
+
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey) return;
+  if (e.key === " ") e.preventDefault();
+  key(e.key.toLowerCase());
+});
+
+const bar = document.getElementById("bar"), badge = document.getElementById("badge");
+let hide;
+function wake() {
+  bar.style.opacity = 1;
+  badge.style.opacity = 1;
+  clearTimeout(hide);
+  hide = setTimeout(() => {
+    bar.style.opacity = 0;
+    badge.style.opacity = 0.35;
+  }, 3500);
+}
+
+bar.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) {
+    key(b.dataset.k);
+    b.blur();
+  }
+});
+
+addEventListener("pointermove", e => {
+  C.mx = clamp((e.clientX / Math.max(1, innerWidth)) * 2 - 1, -1, 1);
+  C.my = clamp((e.clientY / Math.max(1, innerHeight)) * 2 - 1, -1, 1);
+  C.t = performance.now() / 1000;
+  wake();
+});
+
+addEventListener("pointerdown", e => {
+  if (!e.target.closest("button")) triggerSurge();
+  wake();
+});
+
+let rz;
+addEventListener("resize", () => {
+  clearTimeout(rz);
+  rz = setTimeout(build, 200);
+});
+
+window.addEventListener("load", () => {
+  build();
+  wake();
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
