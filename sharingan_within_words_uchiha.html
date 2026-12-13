@@ -997,7 +997,8 @@ function build() {
   const fid = FORMS[formIdx].id;
   const isRinne = fid === "rinnegan" || fid === "rinne6";
   const P = isRinne ? RINNEGAN_PALETTE : PALETTES[pal];
-  field = buildField(P);  sclera = buildSclera(P);
+  field = buildField(P);
+  sclera = buildSclera(P);
   buildIris(P);
   buildRim(P);
   document.getElementById("badge").textContent = FORMS[formIdx].label;
