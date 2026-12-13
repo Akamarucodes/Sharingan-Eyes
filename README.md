@@ -1,6 +1,6 @@
 # Sharingan Within Words — Uchiha
 
-![Sharingan Within Words — an interactive Uchiha eye artwork](docs/banner.svg)
+![Sharingan Within Words — an interactive Uchiha eye artwork](banner.webp)
 
 An interactive Canvas artwork in which the eyes, iris, pupil and surrounding atmosphere are constructed from words and phrases. The eyes blink, follow pointer movement, zoom and pulse with crimson chakra effects. Switch between Sharingan and Mangekyō forms, change palettes, or generate a fresh word arrangement.
 
@@ -85,7 +85,7 @@ Then open [http://localhost:8000/sharingan_within_words_uchiha.html](http://loca
 | Path | What it contains |
 |---|---|
 | `sharingan_within_words_uchiha.html` | Complete standalone animation: Canvas drawing, word lists, forms, palettes and controls |
-| `docs/banner.svg` | Repository banner |
+| `banner.webp` | Original full-resolution repository banner (2048 × 682) |
 | `docs/screenshots/` | Browser captures of the classic eye, Mangekyō forms, palette and help panel |
 | `.github/workflows/capture-screenshots.yml` | Reproducible headless-Chrome screenshot capture |
 
