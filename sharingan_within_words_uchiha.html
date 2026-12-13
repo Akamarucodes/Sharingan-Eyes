@@ -7,8 +7,6 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#080204;font-family:Optima,"Helvetica Neue",Arial,sans-serif}
 canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
-#help{position:fixed;left:16px;top:16px;background:#0c0306e8;color:#f3c6cc;border:1px solid #e11d48a0;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.65;white-space:pre;backdrop-filter:blur(6px);z-index:10}
-#help[hidden]{display:none}
 #badge{position:fixed;right:16px;top:16px;background:#0c0306cc;color:#fda4af;border:1px solid #be123c88;border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;transition:opacity .5s;z-index:10}
 #bar{position:fixed;bottom:12px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 10px;transition:opacity .5s;z-index:10}
 button{background:#0e0407d8;color:#ffe4e6;border:1px solid #9f1239;border-radius:8px;padding:8px 12px;font:13px inherit;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
@@ -19,26 +17,12 @@ button.active{background:#4c0519;border-color:#fb7185;color:#fff}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="badge">3-Tomoe Sharingan</div>
-<div id="help" hidden>SPACE  Blink
-B      Auto blink on/off
-Z      Auto zoom on/off
-S      Chakra spin surge
-M      Cycle Sharingan form
-C      Change palette
-R      New arrangement
-H      Show/hide help
-F      Full screen</div>
+<div id="badge">6-Tomoe Rinnegan</div>
 <div id="bar">
-  <button data-k=" ">Blink</button>
-  <button data-k="b" class="active" id="btn-b">Auto blink</button>
-  <button data-k="z" class="active" id="btn-z">Zoom</button>
   <button data-k="s">Spin surge</button>
+  <button data-k="z" id="btn-z">Zoom</button>
   <button data-k="m">Form</button>
-  <button data-k="c">Colour</button>
-  <button data-k="r">New words</button>
-  <button data-k="h">Help</button>
-  <button data-k="f">Full screen</button>
+  <button data-k="e" id="btn-e">Auto evolve</button>
 </div>
 <script>
 const D = {
@@ -190,18 +174,51 @@ const PALETTES = [
   }
 ];
 
+const RINNEGAN_PALETTE = {
+  name: "Rinnegan — Six Paths Violet",
+  canvas_bg: [7, 4, 14],
+  bg_field_dark: [[86, 60, 134], [102, 72, 154], [74, 52, 118], [114, 82, 168]],
+  bg_field_orbital: [[154, 114, 222], [174, 132, 242], [136, 98, 202], [188, 148, 250]],
+  sclera_colors: [[230, 214, 255], [206, 184, 242], [182, 156, 226]],
+  iris_outer: [[96, 66, 152], [116, 82, 178]],
+  iris_mid: [[162, 126, 224], [182, 144, 240]],
+  iris_inner: [[216, 192, 255], [200, 172, 246]],
+  iris_alt: [[190, 156, 244], [148, 112, 212]],
+  pupil_words: [[24, 14, 42]],
+  highlight_words: [[255, 255, 255]],
+  eyelid_rim: [[236, 220, 255], [212, 188, 246], [190, 164, 232]],
+  eyelid_sheet: [[148, 110, 212], [126, 90, 188], [166, 128, 228]],
+  accent_tint: [176, 120, 255],
+  sclera_bg: "rgba(32, 18, 56, 0.99)",
+  iris_grad: ["#d8c4f8", "#a888dc", "#5d3d96"],
+  tomoe_fill: "rgba(14, 8, 24, 0.97)",
+  tomoe_stroke: "rgba(218, 192, 255, 0.72)",
+  ring_stroke: "rgba(16, 8, 28, 0.92)"
+};
+
 const FORMS = [
-  { id: "3tomoe", label: "3-Tomoe Sharingan" },
-  { id: "itachi", label: "Itachi Mangekyō" },
-  { id: "sasuke", label: "Sasuke Eternal" },
-  { id: "kamui", label: "Kamui Mangekyō" },
+  { id: "1tomoe", label: "1-Tomoe Sharingan" },
   { id: "2tomoe", label: "2-Tomoe Sharingan" },
-  { id: "1tomoe", label: "1-Tomoe Sharingan" }
+  { id: "3tomoe", label: "3-Tomoe Sharingan" },
+  { id: "indra", label: "Indra Mangekyō" },
+  { id: "madarams", label: "Madara Mangekyō" },
+  { id: "izuna", label: "Izuna Mangekyō" },
+  { id: "shisui", label: "Shisui Mangekyō" },
+  { id: "itachi", label: "Itachi Mangekyō" },
+  { id: "kamui", label: "Kamui Mangekyō" },
+  { id: "fugaku", label: "Fugaku Mangekyō" },
+  { id: "sasukems", label: "Sasuke Mangekyō" },
+  { id: "shin", label: "Shin Mangekyō" },
+  { id: "sarada", label: "Sarada Mangekyō" },
+  { id: "madara", label: "Madara Eternal" },
+  { id: "sasuke", label: "Sasuke Eternal" },
+  { id: "rinnegan", label: "Rinnegan" },
+  { id: "rinne6", label: "6-Tomoe Rinnegan" }
 ];
 
 const FONT = 'Georgia,"Times New Roman",serif', TAU = Math.PI * 2;
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
-let seed = (Math.random() * 1e9) | 0, pal = 0, formIdx = 0;
+let seed = (Math.random() * 1e9) | 0, pal = 0, formIdx = 16, autoEvolve = false, evolveTimer = 0;
 let G, field, sclera, ringsA, ringsB, radA, radB, tomoeLayer, pupil, hl, rim;
 let rs;
 
@@ -319,9 +336,30 @@ function buildField(P) {
 
 function buildSclera(P) {
   const [c, g] = layer(G.w, G.h), S = G.s;
+  const isRinne = FORMS[formIdx].id === "rinnegan" || FORMS[formIdx].id === "rinne6";
   for (const e of G.eyes) {
     G.cx = e;
     lidPath(g, 1, 0);
+    if (isRinne) {
+      const rg = g.createRadialGradient(G.cx, G.cy, G.ir * 0.2, G.cx, G.cy, G.hw * 1.02);
+      rg.addColorStop(0, "#d8c4f8");
+      rg.addColorStop(0.45, "#a684dc");
+      rg.addColorStop(0.78, "#7c58b6");
+      rg.addColorStop(1, "#442874");
+      g.fillStyle = rg;
+      g.fill();
+      g.save();
+      g.clip();
+      for (const f of [1.18, 1.46, 1.76, 2.08]) {
+        g.beginPath();
+        g.arc(G.cx, G.cy, G.ir * f, 0, TAU);
+        g.lineWidth = Math.max(1.8, 2.6 * S);
+        g.strokeStyle = "rgba(18, 10, 30, 0.88)";
+        g.stroke();
+      }
+      g.restore();
+      continue;
+    }
     g.fillStyle = P.sclera_bg;
     g.fill();
     for (let r = 0; r < 12; r++) {
@@ -442,48 +480,62 @@ function buildTomoeLayer(P) {
       tg.restore();
     }
   } else if (form === "sasuke") {
-    // Eternal Mangekyo: Itachi 3-blade pinwheel + Sasuke 6-pointed star & intersecting ellipses
+    // Anime-accurate Sasuke Eternal Mangekyo Sharingan
     tg.save();
     tg.translate(c, c);
-    for (let i = 0; i < 3; i++) {
-      tg.save();
-      tg.rotate((i / 3) * TAU - Math.PI / 2);
-      tg.beginPath();
-      tg.moveTo(0, -G.pr * 0.9);
-      tg.bezierCurveTo(R * 0.44, -R * 0.36, R * 0.8, -R * 0.1, R * 0.86, R * 0.25);
-      tg.bezierCurveTo(R * 0.52, R * 0.2, R * 0.22, R * 0.08, G.pr * 0.74, G.pr * 0.5);
-      tg.closePath();
-      tg.fillStyle = "rgba(8, 2, 4, 0.84)";
-      tg.fill();
-      tg.restore();
-    }
 
-    // 6-pointed straight star
+    // 1. Solid black outer disc
     tg.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU - Math.PI / 2;
-      const b = ((i + 0.5) / 6) * TAU - Math.PI / 2;
-      const rOut = R * 0.88, rIn = R * 0.42;
-      if (i === 0) tg.moveTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
-      else tg.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
-      tg.lineTo(Math.cos(b) * rIn, Math.sin(b) * rIn);
-    }
-    tg.closePath();
-    tg.lineWidth = Math.max(1.8, 2.8 * S);
-    tg.strokeStyle = P.tomoe_stroke;
-    tg.stroke();
+    tg.arc(0, 0, R * 0.96, 0, TAU);
+    tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+    tg.fill();
 
-    // Three intersecting crimson-rimmed ellipses
+    // 2. Punch out 3 intersecting pointed-ovals (6 crisp crimson petals)
+    tg.globalCompositeOperation = "destination-out";
     for (let i = 0; i < 3; i++) {
       tg.save();
       tg.rotate((i / 3) * Math.PI);
       tg.beginPath();
-      tg.ellipse(0, 0, R * 0.84, R * 0.27, 0, 0, TAU);
-      tg.lineWidth = Math.max(1.8, 3 * S);
-      tg.strokeStyle = P.tomoe_stroke;
+      tg.moveTo(0, -R * 0.91);
+      tg.quadraticCurveTo(R * 0.36, 0, 0, R * 0.91);
+      tg.quadraticCurveTo(-R * 0.36, 0, 0, -R * 0.91);
+      tg.closePath();
+      tg.fill();
+      tg.restore();
+    }
+    tg.globalCompositeOperation = "source-over";
+
+    // 3. Clean black intersecting arcs inside the crimson star
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * Math.PI);
+      tg.beginPath();
+      tg.moveTo(0, -R * 0.91);
+      tg.quadraticCurveTo(R * 0.36, 0, 0, R * 0.91);
+      tg.quadraticCurveTo(-R * 0.36, 0, 0, -R * 0.91);
+      tg.closePath();
+      tg.lineWidth = Math.max(2.2, 3.4 * S);
+      tg.strokeStyle = "rgba(6, 2, 3, 0.97)";
       tg.stroke();
       tg.restore();
     }
+
+    // 4. Three sleek tapered black blades around a small bright crimson center dot
+    const rBase = R * 0.13, rTip = R * 0.72, halfW = R * 0.095;
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate(Math.PI / 2 + (i / 3) * TAU);
+      tg.beginPath();
+      tg.moveTo(rBase, -halfW);
+      tg.lineTo(rTip, 0);
+      tg.lineTo(rBase, halfW);
+      tg.arc(0, 0, Math.hypot(rBase, halfW), Math.atan2(halfW, rBase), -Math.atan2(halfW, rBase), true);
+      tg.closePath();
+      tg.fillStyle = "rgba(6, 2, 3, 0.98)";
+      tg.fill();
+      tg.restore();
+    }
+
     tg.restore();
   } else if (form === "kamui") {
     // Obito/Kakashi Kamui Mangekyo: 3 hooked spiral blades
@@ -507,12 +559,255 @@ function buildTomoeLayer(P) {
       tg.restore();
     }
     tg.restore();
+  } else if (form === "indra") {
+    // Indra Otsutsuki (Manga): bold black spiral radiating from pupil
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    const turns = 3.2, steps = 220;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const a = t * turns * TAU - Math.PI / 2;
+      const rr = G.pr * 1.05 + t * (R * 0.88 - G.pr * 1.05);
+      const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+      if (i === 0) tg.moveTo(x, y);
+      else tg.lineTo(x, y);
+    }
+    tg.lineWidth = Math.max(2.6, 4.4 * S);
+    tg.lineCap = "round";
+    tg.strokeStyle = "rgba(6, 2, 3, 0.96)";
+    tg.stroke();
+    tg.restore();
+  } else if (form === "madarams") {
+    // Madara Mangekyo: 3 large tomoe circles connected by a thick ring
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    tg.arc(0, 0, R * 0.62, 0, TAU);
+    tg.lineWidth = Math.max(3, 4.8 * S);
+    tg.strokeStyle = "rgba(6, 2, 3, 0.95)";
+    tg.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU - Math.PI / 2;
+      const cx = Math.cos(a) * R * 0.62, cy = Math.sin(a) * R * 0.62;
+      tg.beginPath();
+      tg.arc(cx, cy, R * 0.2, 0, TAU);
+      tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+      tg.fill();
+      tg.lineWidth = Math.max(1.4, 2.2 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.beginPath();
+      tg.arc(cx, cy, R * 0.085, 0, TAU);
+      tg.fillStyle = rgba(pick(P.iris_mid), 1.05, 255);
+      tg.fill();
+    }
+    tg.restore();
+  } else if (form === "izuna") {
+    // Izuna Mangekyo: 3 straight thick black bars radiating from pupil
+    tg.save();
+    tg.translate(c, c);
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.roundRect(G.pr * 0.85, -R * 0.075, R * 0.84 - G.pr * 0.85, R * 0.15, R * 0.04);
+      tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+      tg.fill();
+      tg.lineWidth = Math.max(1.2, 1.8 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "fugaku") {
+    // Fugaku Mangekyo (Anime): 3 hooked crescent blades
+    tg.save();
+    tg.translate(c, c);
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.moveTo(G.pr * 0.9, -G.pr * 0.2);
+      tg.bezierCurveTo(R * 0.55, -R * 0.65, R * 0.92, -R * 0.15, R * 0.78, R * 0.42);
+      tg.bezierCurveTo(R * 0.68, R * 0.05, R * 0.42, -R * 0.18, G.pr * 0.9, G.pr * 0.28);
+      tg.closePath();
+      tg.fillStyle = P.tomoe_fill;
+      tg.fill();
+      tg.lineWidth = Math.max(1.2, 2 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "sasukems") {
+    // Sasuke Base Mangekyo: 3 intersecting pointed-ovals (6 crimson petals, no Itachi blades)
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    tg.arc(0, 0, R * 0.96, 0, TAU);
+    tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+    tg.fill();
+    tg.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * Math.PI);
+      tg.beginPath();
+      tg.moveTo(0, -R * 0.91);
+      tg.quadraticCurveTo(R * 0.36, 0, 0, R * 0.91);
+      tg.quadraticCurveTo(-R * 0.36, 0, 0, -R * 0.91);
+      tg.closePath();
+      tg.fill();
+      tg.restore();
+    }
+    tg.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * Math.PI);
+      tg.beginPath();
+      tg.moveTo(0, -R * 0.91);
+      tg.quadraticCurveTo(R * 0.36, 0, 0, R * 0.91);
+      tg.quadraticCurveTo(-R * 0.36, 0, 0, -R * 0.91);
+      tg.closePath();
+      tg.lineWidth = Math.max(2.2, 3.4 * S);
+      tg.strokeStyle = "rgba(6, 2, 3, 0.97)";
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "shin") {
+    // Shin Uchiha Mangekyo: thick inner black ring with 3 wide triangular notches
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    tg.arc(0, 0, R * 0.64, 0, TAU);
+    tg.lineWidth = Math.max(4, 7 * S);
+    tg.strokeStyle = "rgba(6, 2, 3, 0.97)";
+    tg.stroke();
+    for (let i = 0; i < 3; i++) {
+      tg.save();
+      tg.rotate((i / 3) * TAU - Math.PI / 2);
+      tg.beginPath();
+      tg.moveTo(G.pr * 0.9, -R * 0.14);
+      tg.lineTo(R * 0.86, 0);
+      tg.lineTo(G.pr * 0.9, R * 0.14);
+      tg.closePath();
+      tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+      tg.fill();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "sarada") {
+    // Sarada Uchiha Mangekyo: 8-pointed sunburst star
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU - Math.PI / 2;
+      const b = ((i + 0.5) / 8) * TAU - Math.PI / 2;
+      const rOut = R * 0.9, rIn = G.pr * 1.15;
+      if (i === 0) tg.moveTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      else tg.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      tg.lineTo(Math.cos(b) * rIn, Math.sin(b) * rIn);
+    }
+    tg.closePath();
+    tg.fillStyle = "rgba(6, 2, 3, 0.92)";
+    tg.fill();
+    tg.lineWidth = Math.max(1.5, 2.2 * S);
+    tg.strokeStyle = P.tomoe_stroke;
+    tg.stroke();
+    tg.restore();
+  } else if (form === "shisui") {
+    // Shisui Kotoamatsukami: 4-pointed curved pinwheel
+    tg.save();
+    tg.translate(c, c);
+    for (let i = 0; i < 4; i++) {
+      tg.save();
+      tg.rotate((i / 4) * TAU);
+      tg.beginPath();
+      tg.moveTo(0, -G.pr * 0.92);
+      tg.quadraticCurveTo(R * 0.48, -R * 0.62, R * 0.88, -R * 0.12);
+      tg.quadraticCurveTo(R * 0.48, -R * 0.14, G.pr * 0.85, -G.pr * 0.25);
+      tg.closePath();
+      tg.fillStyle = P.tomoe_fill;
+      tg.fill();
+      tg.lineWidth = Math.max(1.2, 1.9 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+      tg.restore();
+    }
+    tg.restore();
+  } else if (form === "madara") {
+    // Madara Eternal Mangekyo: 3 large tomoe rings + 3 straight bars
+    tg.save();
+    tg.translate(c, c);
+    tg.beginPath();
+    tg.arc(0, 0, R * 0.62, 0, TAU);
+    tg.lineWidth = Math.max(3, 4.8 * S);
+    tg.strokeStyle = "rgba(6, 2, 3, 0.95)";
+    tg.stroke();
+
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU - Math.PI / 2;
+      const cx = Math.cos(a) * R * 0.62;
+      const cy = Math.sin(a) * R * 0.62;
+
+      // Straight bar from pupil through tomoe
+      tg.save();
+      tg.rotate(a);
+      tg.beginPath();
+      tg.roundRect(G.pr * 0.8, -R * 0.055, R * 0.78 - G.pr * 0.8, R * 0.11, R * 0.04);
+      tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+      tg.fill();
+      tg.restore();
+
+      // Tomoe circle head with crimson inner ring
+      tg.beginPath();
+      tg.arc(cx, cy, R * 0.2, 0, TAU);
+      tg.fillStyle = "rgba(6, 2, 3, 0.97)";
+      tg.fill();
+      tg.lineWidth = Math.max(1.4, 2.2 * S);
+      tg.strokeStyle = P.tomoe_stroke;
+      tg.stroke();
+
+      tg.beginPath();
+      tg.arc(cx, cy, R * 0.085, 0, TAU);
+      tg.fillStyle = rgba(pick(P.iris_mid), 1.05, 255);
+      tg.fill();
+    }
+    tg.restore();
+  } else if (form === "rinnegan" || form === "rinne6") {
+    // Rinnegan: concentric black ripple rings (+ 6 tomoe for rinne6)
+    tg.save();
+    tg.translate(c, c);
+    const rings = [0.34, 0.54, 0.74, 0.94];
+    for (let i = 0; i < rings.length; i++) {
+      tg.beginPath();
+      tg.arc(0, 0, R * rings[i], 0, TAU);
+      tg.lineWidth = Math.max(1.8, 2.7 * S);
+      tg.strokeStyle = "rgba(18, 10, 30, 0.92)";
+      tg.stroke();
+    }
+    if (form === "rinne6") {
+      for (const [ringF, offset] of [[0.54, 0], [0.74, Math.PI / 3]]) {
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * TAU - Math.PI / 2 + offset;
+          drawTomoeShape(tg, Math.cos(a) * R * ringF, Math.sin(a) * R * ringF, R * 0.082, a + Math.PI / 2, {
+            tomoe_fill: "rgba(14, 8, 24, 0.97)",
+            tomoe_stroke: "rgba(218, 192, 255, 0.65)"
+          }, S);
+        }
+      }
+    }
+    tg.restore();
   }
 
-  tg.globalCompositeOperation = "destination-out";
-  tg.beginPath();
-  tg.arc(c, c, G.pr * 0.96, 0, TAU);
-  tg.fill();
+  if (form !== "sasuke") {
+    tg.globalCompositeOperation = "destination-out";
+    tg.beginPath();
+    tg.arc(c, c, G.pr * (form === "rinnegan" || form === "rinne6" ? 0.5 : 0.96), 0, TAU);
+    tg.fill();
+  }
   tg.globalCompositeOperation = "source-over";
 
   tomoeLayer = tc;
@@ -524,15 +819,30 @@ function buildIris(P) {
   [ringsA, ringsB, radA, radB] = L.map(l => l[0]);
   const [a, b, ra, rb] = L.map(l => l[1]);
 
-  // Realistic multi-layered crimson iris base with dark limbal ring & glowing collarette
+  const fid = FORMS[formIdx].id;
+  const isSasuke = fid === "sasuke";
+  const isRinne = fid === "rinnegan" || fid === "rinne6";
+  // Realistic multi-layered iris base (crimson Sharingan or lavender-violet Rinnegan)
   for (const [idx, g] of [a, b].entries()) {
-    const q = g.createRadialGradient(c, c, G.pr * 0.95, c, c, R * 0.98);
-    q.addColorStop(0, idx === 0 ? "#1a0104" : "#220206");
-    q.addColorStop(0.14, rgba(pick(P.iris_inner), 0.95, 255));
-    q.addColorStop(0.45, rgba(pick(P.iris_mid), 1, 255));
-    q.addColorStop(0.78, rgba(pick(P.iris_outer), 1, 255));
-    q.addColorStop(0.92, "#1c0105");
-    q.addColorStop(1, "rgba(8, 1, 3, 0.98)");
+    const q = g.createRadialGradient(c, c, isSasuke ? 0 : (isRinne ? G.pr * 0.45 : G.pr * 0.95), c, c, R * 0.98);
+    if (isRinne) {
+      q.addColorStop(0, "#d8c4f8");
+      q.addColorStop(0.42, "#a888dc");
+      q.addColorStop(0.82, "#7654ae");
+      q.addColorStop(1, "#2a1848");
+    } else if (isSasuke) {
+      q.addColorStop(0, rgba(pick(P.iris_inner), 1.05, 255));
+      q.addColorStop(0.45, rgba(pick(P.iris_mid), 1.05, 255));
+      q.addColorStop(0.86, rgba(pick(P.iris_outer), 1.1, 255));
+      q.addColorStop(1, "rgba(12, 1, 3, 0.98)");
+    } else {
+      q.addColorStop(0, idx === 0 ? "#1a0104" : "#220206");
+      q.addColorStop(0.14, rgba(pick(P.iris_inner), 0.95, 255));
+      q.addColorStop(0.45, rgba(pick(P.iris_mid), 1, 255));
+      q.addColorStop(0.78, rgba(pick(P.iris_outer), 1, 255));
+      q.addColorStop(0.92, "#1c0105");
+      q.addColorStop(1, "rgba(8, 1, 3, 0.98)");
+    }
     g.fillStyle = q;
     g.beginPath();
     g.arc(c, c, R * 0.98, 0, TAU);
@@ -544,7 +854,7 @@ function buildIris(P) {
       const r0 = G.pr * uni(0.98, 1.15);
       const r1 = R * uni(0.55, 0.94);
       const isBright = rnd() < 0.56;
-      const col = isBright ? pick(P.iris_inner) : [18, 2, 5];
+      const col = isRinne ? (isBright ? [225, 205, 255] : [48, 28, 78]) : (isBright ? pick(P.iris_inner) : [18, 2, 5]);
       g.strokeStyle = rgba(col, isBright ? uni(0.75, 1.1) : 1, isBright ? uni(38, 110) : uni(55, 130));
       g.lineWidth = uni(0.45, 1.7) * S;
       g.beginPath();
@@ -580,7 +890,7 @@ function buildIris(P) {
       const th = uni(0, TAU);
       const r0 = R * uni(0.38, 0.58);
       const r1 = R * uni(0.72, 0.93);
-      g.strokeStyle = rgba(pick(P.iris_alt), 1.1, uni(45, 125));
+      g.strokeStyle = rgba(isRinne ? [196, 168, 245] : pick(P.iris_alt), 1.1, uni(45, 125));
       g.lineWidth = uni(0.6, 1.5) * S;
       g.beginPath();
       g.moveTo(c + r0 * Math.cos(th), c + r0 * Math.sin(th));
@@ -589,11 +899,14 @@ function buildIris(P) {
     }
   }
 
-  for (const g of [a, b, ra, rb]) {
-    g.globalCompositeOperation = "destination-out";
-    g.beginPath();
-    g.arc(c, c, G.pr * 0.98, 0, TAU);
-    g.fill();
+  if (!isSasuke) {
+    const cutR = isRinne ? G.pr * 0.52 : G.pr * 0.98;
+    for (const g of [a, b, ra, rb]) {
+      g.globalCompositeOperation = "destination-out";
+      g.beginPath();
+      g.arc(c, c, cutR, 0, TAU);
+      g.fill();
+    }
   }
 
   buildTomoeLayer(P);
@@ -681,17 +994,18 @@ function build() {
     dpr
   };
   rs = seed;
-  const P = PALETTES[pal];
-  field = buildField(P);
-  sclera = buildSclera(P);
+  const fid = FORMS[formIdx].id;
+  const isRinne = fid === "rinnegan" || fid === "rinne6";
+  const P = isRinne ? RINNEGAN_PALETTE : PALETTES[pal];
+  field = buildField(P);  sclera = buildSclera(P);
   buildIris(P);
   buildRim(P);
   document.getElementById("badge").textContent = FORMS[formIdx].label;
 }
 
-const B = { auto: true, on: false, start: 0, c: 0.125, h: 0.045, o: 0.225, dbl: false, next: performance.now() / 1000 + 3 };
+const B = { auto: true, on: false, start: 0, c: 0.18, h: 0.065, o: 0.32, dbl: false, next: performance.now() / 1000 + 6 };
 function blink(now, dbl) {
-  Object.assign(B, { on: true, start: now, c: uni2(0.115, 0.14), h: uni2(0.038, 0.058), o: uni2(0.2, 0.26), dbl: dbl && Math.random() < 0.24, next: now + uni2(3, 6) });
+  Object.assign(B, { on: true, start: now, c: uni2(0.16, 0.20), h: uni2(0.055, 0.08), o: uni2(0.28, 0.36), dbl: dbl && Math.random() < 0.10, next: now + uni2(6, 10) });
 }
 function openness(now) {
   if (B.auto && !B.on && now >= B.next) blink(now, true);
@@ -701,12 +1015,12 @@ function openness(now) {
   if (e < B.c) { const u = e / B.c; return 1 - u * u * (3 - 2 * u); }
   if (e < B.c + B.h) return 0;
   if (e < B.c + B.h + B.o) return 1 - (1 - (e - B.c - B.h) / B.o) ** 2.6;
-  if (B.dbl) blink(now + 0.045, false);
+  if (B.dbl) blink(now + 0.08, false);
   else B.on = false;
   return 1;
 }
 
-const C = { auto: true, zoom: 1, phase: 0, px: 0, py: 0, gx: 0, gy: 0, mx: 0, my: 0, t: -99, rot: 0, surge: 0, ripples: [] };
+const C = { auto: false, zoom: 1, phase: 0, px: 0, py: 0, gx: 0, gy: 0, mx: 0, my: 0, t: -99, rot: 0, surge: 0, morph: 0, ripples: [] };
 
 function triggerSurge() {
   C.surge = 1;
@@ -718,8 +1032,21 @@ function frame(ms) {
   const now = ms / 1000, dt = clamp(now - (frame.p || now), 0.001, 0.05);
   frame.p = now;
 
+  if (autoEvolve) {
+    evolveTimer += dt;
+    if (evolveTimer >= 2.8) {
+      evolveTimer = 0;
+      formIdx = (formIdx + 1) % FORMS.length;
+      build();
+      C.morph = 1;
+      blink(now, false);
+      triggerSurge();
+    }
+  }
+
   C.surge = Math.max(0, C.surge - dt * 0.65);
-  const spinSpeed = 0.45 + C.surge * 9.5 + 0.16 * Math.sin(now * 0.7);
+  C.morph = Math.max(0, C.morph - dt * 1.15);
+  const spinSpeed = 0.45 + C.surge * 9.5 + C.morph * 6.0 + 0.16 * Math.sin(now * 0.7);
   C.rot = (C.rot + dt * spinSpeed) % TAU;
 
   for (let idx = C.ripples.length - 1; idx >= 0; idx--) {
@@ -753,7 +1080,9 @@ function frame(ms) {
   ctx.setTransform(G.sw / vw, 0, 0, G.sh / vh, -l * (G.sw / vw), -t * (G.sh / vh));
   ctx.drawImage(field, 0, 0);
 
-  const A = PALETTES[pal].accent_tint;
+  const fidNow = FORMS[formIdx].id;
+  const isRinneNow = fidNow === "rinnegan" || fidNow === "rinne6";
+  const A = isRinneNow ? [182, 130, 255] : PALETTES[pal].accent_tint;
 
   for (const e of G.eyes) {
     G.cx = e;
@@ -806,7 +1135,28 @@ function frame(ms) {
       }
       ctx.globalCompositeOperation = "source-over";
 
-      put(pupil, ix, iy, 1 + 0.055 * Math.sin(now * 0.92) + 0.035 * (1 - open) - C.surge * 0.07);
+      if (fidNow !== "sasuke") {
+        const pScale = isRinneNow ? 0.54 : 1;
+        put(pupil, ix, iy, pScale * (1 + 0.055 * Math.sin(now * 0.92) + 0.035 * (1 - open) - C.surge * 0.07));
+      }
+
+      // Eye-changing metamorphosis flash & contracting chakra ring
+      if (C.morph > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const mf = ctx.createRadialGradient(ix, iy, 0, ix, iy, G.ir * (1.35 + C.morph * 0.6));
+        mf.addColorStop(0, rgba(A, 1.3, 210 * C.morph));
+        mf.addColorStop(0.55, rgba(A, 1.1, 120 * C.morph));
+        mf.addColorStop(1, rgba(A, 1, 0));
+        ctx.fillStyle = mf;
+        ctx.fillRect(ix - G.ir * 2, iy - G.ir * 2, G.ir * 4, G.ir * 4);
+        ctx.beginPath();
+        ctx.arc(ix, iy, G.ir * (0.35 + (1 - C.morph) * 0.9), 0, TAU);
+        ctx.lineWidth = Math.max(2, 6 * C.morph * G.s);
+        ctx.strokeStyle = rgba([255, 255, 255], 1, 220 * C.morph);
+        ctx.stroke();
+        ctx.restore();
+      }
       put(hl, G.cx + C.gx * 1.16, G.cy + C.gy * 1.16 - G.hh * 0.04);
 
       // Soft upper-eyelid socket shadow for 3D depth
@@ -833,35 +1183,21 @@ function frame(ms) {
 
 function key(k) {
   const now = performance.now() / 1000;
-  if (k === " ") blink(now, false);
-  else if (k === "b") {
-    B.auto = !B.auto;
-    document.getElementById("btn-b").classList.toggle("active", B.auto);
-  } else if (k === "z") {
+  if (k === "z") {
     C.auto = !C.auto;
     document.getElementById("btn-z").classList.toggle("active", C.auto);
   } else if (k === "s") {
     triggerSurge();
   } else if (k === "m") {
     formIdx = (formIdx + 1) % FORMS.length;
-    buildTomoeLayer(PALETTES[pal]);
-    document.getElementById("badge").textContent = FORMS[formIdx].label;
+    build();
+    C.morph = 1;
+    blink(now, false);
     triggerSurge();
-  } else if (k === "c") {
-    pal = (pal + 1) % PALETTES.length;
-    build();
-  } else if (k === "r") {
-    seed = (Math.random() * 1e9) | 0;
-    build();
-  } else if (k === "h") {
-    const h = document.getElementById("help");
-    h.hidden = !h.hidden;
-  } else if (k === "f") {
-    try {
-      const d = document;
-      if (d.fullscreenElement) d.exitFullscreen?.();
-      else d.documentElement.requestFullscreen?.();
-    } catch (_) {}
+  } else if (k === "e") {
+    autoEvolve = !autoEvolve;
+    evolveTimer = 0;
+    document.getElementById("btn-e").classList.toggle("active", autoEvolve);
   }
 }
 

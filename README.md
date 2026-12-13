@@ -1,8 +1,8 @@
 # Sharingan Within Words — Uchiha
 
-![Sharingan Within Words — an interactive Uchiha eye artwork](banner.webp)
+![Mangekyō Sharingan — an interactive Uchiha eye artwork](banner.webp)
 
-An interactive Canvas artwork in which the eyes, iris, pupil and surrounding atmosphere are constructed from words and phrases. The eyes blink, follow pointer movement, zoom and pulse with crimson chakra effects. Switch between Sharingan and Mangekyō forms, change palettes, or generate a fresh word arrangement.
+An interactive, dual-eye Canvas artwork built from words and phrases. The eyes blink, follow pointer movement, zoom, and pulse with chakra effects. Cycle through **17 selectable eye forms**, from the classic 1-Tomoe Sharingan to the 6-Tomoe Rinnegan, or let the eye evolve automatically.
 
 <p align="center">
   <a href="sharingan_within_words_uchiha.html"><strong>▶ Open Sharingan Within Words</strong></a>
@@ -12,63 +12,62 @@ An interactive Canvas artwork in which the eyes, iris, pupil and surrounding atm
 
 | | |
 |---|---|
-| Platform | A modern desktop or mobile browser |
-| Built with | Plain HTML, CSS, JavaScript and Canvas 2D |
+| Platform | Modern desktop or mobile browser |
+| Built with | HTML, CSS, JavaScript and Canvas 2D |
 | Dependencies | None. No build step and no external libraries. |
-| Eye forms | 6 forms: 1-Tomoe, 2-Tomoe, 3-Tomoe, Itachi Mangekyō, Sasuke Eternal and Kamui Mangekyō |
-| Palettes | 4 palettes: Uchiha Crimson, Tsukuyomi, Amaterasu and Edo Tensei |
+| Eye forms | 17 selectable forms across Sharingan, Mangekyō, Eternal Mangekyō and Rinnegan |
+| Visual palettes | 5 treatments, including a dedicated Six Paths Rinnegan palette |
 | Controls | Keyboard, pointer movement and on-screen buttons |
 
-## Screenshots
+## Selected screenshots
 
-Real captures taken on 13 December 2026 in headless Google Chrome at 1280 × 800. Auto zoom was switched off (`Z`) for the screenshots so the full composition remains in frame. The page ran without browser JavaScript errors.
+A small selection of browser captures, showing three distinct designs from the 17 available forms. Captured in headless Chromium at 1280 × 800.
 
-### Classic 3-Tomoe Sharingan
+### 6-Tomoe Rinnegan
 
-![Classic 3-Tomoe Sharingan eyes with the word-built background](docs/screenshots/sharingan-classic.jpg)
+![Six-Tomoe Rinnegan with concentric rings and tomoe](docs/screenshots/rinnegan-six-tomoe.jpg)
 
-### Mangekyō forms
+### Itachi Mangekyō
 
-| Itachi Mangekyō | Sasuke Eternal |
+![Itachi Mangekyō form](docs/screenshots/itachi-mangekyo.jpg)
+
+### Sasuke Eternal
+
+![Sasuke Eternal Mangekyō form](docs/screenshots/sasuke-eternal.jpg)
+
+## Eye forms
+
+| Family | Available forms |
 |---|---|
-| ![Itachi Mangekyō form](docs/screenshots/sharingan-mangekyo.jpg) | ![Sasuke Eternal form](docs/screenshots/sharingan-sasuke.jpg) |
+| Classic Sharingan | 1-Tomoe, 2-Tomoe, 3-Tomoe |
+| Mangekyō Sharingan | Indra, Madara, Izuna, Shisui, Itachi, Kamui, Fugaku, Sasuke, Shin and Sarada |
+| Eternal Mangekyō | Madara Eternal, Sasuke Eternal |
+| Rinnegan | Rinnegan, 6-Tomoe Rinnegan |
 
-| Kamui Mangekyō | Tsukuyomi palette |
-|---|---|
-| ![Kamui Mangekyō form](docs/screenshots/sharingan-kamui.jpg) | ![Sharingan using the Tsukuyomi palette](docs/screenshots/sharingan-tsukuyomi.jpg) |
+## Visual palettes
 
-### Help panel
+The artwork includes four standard Sharingan palettes and a dedicated Rinnegan treatment:
 
-![Sharingan animation with the keyboard help panel open](docs/screenshots/sharingan-help.jpg)
+- **Uchiha Crimson** — Classic Sharingan
+- **Tsukuyomi** — Blood Moon Genjutsu
+- **Amaterasu** — Black Flame and Ember
+- **Edo Tensei** — Reanimated Abyss
+- **Rinnegan** — Six Paths Violet, applied automatically to both Rinnegan forms
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| Space | Blink |
-| B | Toggle automatic blinking |
+| M | Cycle to the next eye form |
+| E | Toggle automatic evolution |
 | Z | Toggle automatic zoom |
 | S | Trigger a chakra spin surge |
-| M | Cycle the Sharingan form |
-| C | Change the colour palette |
-| R | Generate a new word arrangement |
-| H | Show or hide the help panel |
-| F | Toggle full screen |
 
-The buttons along the bottom provide the same controls. Move the pointer across the canvas to move the gaze; click or tap the artwork to trigger a chakra surge.
+Move the pointer to guide the gaze. Click or tap the artwork to trigger a chakra surge. The on-screen buttons provide the same four actions.
 
 ## How it works
 
-The word field, sclera, iris, pupil, tomoe and eyelid details are drawn onto Canvas layers. The animation loop composites those layers while updating blinking, gaze movement, zoom, iris rotation and chakra effects.
-
-```mermaid
-flowchart LR
-  A["Word and phrase lists"] --> C["Build Canvas layers"]
-  B["Palette and eye form"] --> C
-  C --> D["Animation frame"]
-  E["Keyboard, pointer and buttons"] --> D
-  D --> F["Canvas artwork"]
-```
+The word field, sclera, iris, pupil, tomoe, rings and eyelid details are drawn onto Canvas layers. The animation loop composites those layers while updating blinking, gaze movement, zoom, iris rotation, morph transitions and chakra effects. Each eye form is drawn using its own geometry, while the Rinnegan forms use a dedicated violet palette.
 
 ## Run it
 
@@ -84,13 +83,13 @@ Then open [http://localhost:8000/sharingan_within_words_uchiha.html](http://loca
 
 | Path | What it contains |
 |---|---|
-| `sharingan_within_words_uchiha.html` | Complete standalone animation: Canvas drawing, word lists, forms, palettes and controls |
-| `banner.webp` | Original full-resolution repository banner (2048 × 682) |
-| `docs/screenshots/` | Browser captures of the classic eye, Mangekyō forms, palette and help panel |
-| `.github/workflows/capture-screenshots.yml` | Reproducible headless-Chrome screenshot capture |
+| `sharingan_within_words_uchiha.html` | Complete standalone animation, 17 eye forms, palettes and controls |
+| `banner.webp` | Mangekyō Sharingan repository banner |
+| `docs/screenshots/` | Three selected browser captures |
+| `.github/workflows/capture-screenshots.yml` | Reproducible Chromium screenshot capture for the three featured forms |
 
 ## Known limits
 
-- Screenshots for this README were captured in headless Google Chrome; other browsers have not been tested here.
-- The artwork uses Canvas 2D and adapts its canvas resolution to the display; visual sharpness and performance can vary by device.
+- Screenshots are captured in headless Chromium; other browsers have not been tested as part of this update.
+- The artwork uses Canvas 2D and scales its internal render resolution for the display; sharpness and performance can vary by device.
 - This repository currently has no license file.

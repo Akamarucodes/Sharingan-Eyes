@@ -6,6 +6,7 @@ on:
     paths:
       - "sharingan_within_words_uchiha.html"
       - ".github/workflows/capture-screenshots.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,7 +28,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
-      - name: Run artwork and capture browser screenshots
+      - name: Run artwork and capture selected browser screenshots
         run: |
           mkdir -p docs/screenshots
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/sharingan-http.log 2>&1 &
@@ -48,45 +49,46 @@ jobs:
           page.on("pageerror", error => errors.push(error.message));
 
           await page.goto("http://127.0.0.1:8765/sharingan_within_words_uchiha.html", { waitUntil: "load" });
-          await page.waitForTimeout(400);
-          await page.keyboard.press("z");
+          await page.waitForFunction(() => document.querySelector("#badge")?.textContent === "6-Tomoe Rinnegan");
+          await page.waitForTimeout(600);
+
+          const showUi = () => page.evaluate(() => {
+            document.querySelector("#badge").style.opacity = 1;
+            document.querySelector("#bar").style.opacity = 1;
+          });
+          const capture = async path => {
+            await showUi();
+            await page.screenshot({ path, type: "jpeg", quality: 90 });
+          };
+
+          await capture("docs/screenshots/rinnegan-six-tomoe.jpg");
+
+          // The new build starts on form 17. Eight cycles reach Itachi Mangekyō.
+          for (let i = 0; i < 8; i++) await page.keyboard.press("m");
+          await page.waitForFunction(() => document.querySelector("#badge")?.textContent === "Itachi Mangekyō");
           await page.waitForTimeout(500);
-          await page.screenshot({ path: "docs/screenshots/sharingan-classic.jpg", type: "jpeg", quality: 91 });
+          await capture("docs/screenshots/itachi-mangekyo.jpg");
 
-          await page.keyboard.press("m");
-          await page.waitForTimeout(350);
-          await page.screenshot({ path: "docs/screenshots/sharingan-mangekyo.jpg", type: "jpeg", quality: 91 });
-
-          await page.keyboard.press("m");
-          await page.waitForTimeout(350);
-          await page.screenshot({ path: "docs/screenshots/sharingan-sasuke.jpg", type: "jpeg", quality: 91 });
-
-          await page.keyboard.press("m");
-          await page.waitForTimeout(350);
-          await page.screenshot({ path: "docs/screenshots/sharingan-kamui.jpg", type: "jpeg", quality: 91 });
-
-          await page.keyboard.press("c");
-          await page.waitForTimeout(350);
-          await page.screenshot({ path: "docs/screenshots/sharingan-tsukuyomi.jpg", type: "jpeg", quality: 91 });
-
-          await page.keyboard.press("h");
-          await page.waitForTimeout(200);
-          await page.screenshot({ path: "docs/screenshots/sharingan-help.jpg", type: "jpeg", quality: 91 });
+          // Seven more cycles reach Sasuke Eternal.
+          for (let i = 0; i < 7; i++) await page.keyboard.press("m");
+          await page.waitForFunction(() => document.querySelector("#badge")?.textContent === "Sasuke Eternal");
+          await page.waitForTimeout(500);
+          await capture("docs/screenshots/sasuke-eternal.jpg");
 
           await browser.close();
           if (errors.length) {
             console.error("Browser errors:", errors);
             process.exit(1);
           }
-          console.log("Captured 6 screenshots at 1280x800; no page errors.");
+          console.log("Captured 3 selected eye forms at 1280x800; no page errors.");
           NODE
 
-      - name: Commit screenshots
+      - name: Commit selected screenshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots/
           if ! git diff --cached --quiet; then
-            git commit -m "Capture README screenshots"
+            git commit -m "Refresh selected Sharingan screenshots"
             git push
           fi
